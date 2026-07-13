@@ -2,8 +2,11 @@ import Fastify, { FastifyBaseLogger, FastifyInstance } from "fastify";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import { logger } from "../observability/logger.js";
+import { registerAuth } from "./middleware/auth.js";
+import { registerErrorHandler } from "./middleware/errorHandler.js";
 import { healthRoutes } from "./routes/health.route.js";
 import { readyRoutes } from "./routes/ready.route.js";
+import { protectedRoutes } from "./routes/protected.route.js";
 
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -25,27 +28,18 @@ export async function buildServer(): Promise<FastifyInstance> {
     allowList: ["127.0.0.1"],
   });
 
-  // Rotas
+  // Error handler primeiro (para capturar erros do onRequest da auth)
+  registerErrorHandler(app);
+
+  // Auth guard (rotas públicas: /health, /ready, /metrics)
+  await registerAuth(app);
+
+  // Rotas públicas
   await app.register(healthRoutes);
   await app.register(readyRoutes);
 
-  // Error handler
-  app.setErrorHandler((error, request, reply) => {
-    request.log.error({ err: error }, "Unhandled error");
-    const statusCode = error.statusCode ?? 500;
-    reply.code(statusCode).send({
-      error: statusCode >= 500 ? "internal_error" : error.name,
-      message: statusCode >= 500 ? "Internal server error" : error.message,
-    });
-  });
-
-  // 404 handler
-  app.setNotFoundHandler((request, reply) => {
-    reply.code(404).send({
-      error: "not_found",
-      message: `Route ${request.method} ${request.url} not found`,
-    });
-  });
+  // Rotas protegidas
+  await app.register(protectedRoutes);
 
   return app;
 }
