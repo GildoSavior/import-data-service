@@ -1,9 +1,36 @@
-import "dotenv/config";
+import { buildServer } from "./api/server.js";
+import { env } from "./config/env.js";
+import { logger } from "./observability/logger.js";
 
-const nodeEnv = process.env.NODE_ENV;
-const port = process.env.PORT;
+async function main(): Promise<void> {
+  const app = await buildServer();
 
-console.log("🚀 import-data-service starting...");
-console.log(`Environment: ${nodeEnv}`);
-console.log(`Port: ${port}`);
-console.log("✅ Skeleton ready. Next steps: docker-compose (Postgres + Redis)");
+  try {
+    await app.listen({ port: env.PORT, host: "0.0.0.0" });
+    logger.info(
+      { port: env.PORT, env: env.NODE_ENV },
+      "🚀 import-data-service is running"
+    );
+  } catch (err) {
+    logger.error({ err }, "Failed to start server");
+    process.exit(1);
+  }
+
+  // Graceful shutdown
+  const shutdown = async (signal: string): Promise<void> => {
+    logger.info({ signal }, "Shutdown signal received");
+    try {
+      await app.close();
+      logger.info("Server closed cleanly");
+      process.exit(0);
+    } catch (err) {
+      logger.error({ err }, "Error during shutdown");
+      process.exit(1);
+    }
+  };
+
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+}
+
+void main();
