@@ -21,7 +21,11 @@
     "db:logs": "docker compose -f docker/docker-compose.yml logs -f",
     "db:reset": "docker compose -f docker/docker-compose.yml --env-file docker/.env down -v && npm run db:up",
     "db:psql": "docker exec -it import-data-postgres psql -U data -d import_data",
-    "db:redis-cli": "docker exec -it import-data-redis redis-cli"
+    "db:redis-cli": "docker exec -it import-data-redis redis-cli",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:studio": "drizzle-kit studio",
+    "db:drop": "drizzle-kit drop"
   },
   "dependencies": {
     "fastify": "^4.28.0",

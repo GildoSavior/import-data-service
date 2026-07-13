@@ -22,6 +22,9 @@ async function main(): Promise<void> {
     try {
       await app.close();
       logger.info("Server closed cleanly");
+      const { closeDb } = await import("./persistence/db.js");
+      await closeDb();
+      logger.info("Database connection closed");
       process.exit(0);
     } catch (err) {
       logger.error({ err }, "Error during shutdown");
