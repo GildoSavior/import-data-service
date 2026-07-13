@@ -72,6 +72,29 @@ Redis usa a porta 6380 no host para evitar colisão com outros projetos que poss
 - `npm run db:psql` — abre shell psql
 - `npm run db:redis-cli` — abre shell redis-cli
 
+## Queue system
+
+O projeto usa BullMQ (sobre Redis) para processar jobs em background.
+
+### Bull Board (dashboard)
+
+Após arrancar o servidor, acede a:
+
+  http://localhost:3000/admin/queues?apiKey=<API_KEY>
+
+Substitui <API_KEY> pelo valor em .env. Podes ver jobs waiting, active, completed, failed, ver payloads, retries, e forçar retry manual em jobs que falharam.
+
+### Enfileirar um job de teste
+
+  curl -X POST -H "X-API-Key: <API_KEY>" -H "Content-Type: application/json" \
+    -d '{"message":"hello","delayMs":2000}' \
+    http://localhost:3000/jobs/echo
+
+E depois consultar o estado:
+
+  curl -H "X-API-Key: <API_KEY>" http://localhost:3000/jobs/<jobId>
+  curl -H "X-API-Key: <API_KEY>" http://localhost:3000/jobs/<jobId>/result
+
 ## Documentação
 
 A documentação técnica completa está no PDF de arquitetura.
