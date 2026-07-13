@@ -7,7 +7,7 @@ import { registerErrorHandler } from "./middleware/errorHandler.js";
 import { healthRoutes } from "./routes/health.route.js";
 import { readyRoutes } from "./routes/ready.route.js";
 import { protectedRoutes } from "./routes/protected.route.js";
-import { dbTestRoutes } from "./routes/dbTest.route.js";
+import { productsRoutes } from "./routes/products.route.js";
 
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -41,7 +41,7 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   // Rotas protegidas
   await app.register(protectedRoutes);
-  await app.register(dbTestRoutes);
+  await app.register(productsRoutes);
 
   return app;
 }

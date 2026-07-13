@@ -28,7 +28,8 @@
     "db:drop": "drizzle-kit drop",
     "db:test:create": "bash scripts/create-test-db.sh",
     "test:integration": "npm run db:test:create && vitest run test/integration",
-    "test:unit": "vitest run test/unit"
+    "test:unit": "vitest run test/unit",
+    "seed:dev": "tsx scripts/seed-dev.ts"
   },
   "dependencies": {
     "fastify": "^4.28.0",
