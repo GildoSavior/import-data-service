@@ -15,7 +15,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "format": "prettier --write \"src/**/*.ts\"",
-    "test": "vitest"
+    "test": "vitest",
+    "db:up": "docker compose -f docker/docker-compose.yml --env-file docker/.env up -d",
+    "db:down": "docker compose -f docker/docker-compose.yml --env-file docker/.env down",
+    "db:logs": "docker compose -f docker/docker-compose.yml logs -f",
+    "db:reset": "docker compose -f docker/docker-compose.yml --env-file docker/.env down -v && npm run db:up",
+    "db:psql": "docker exec -it import-data-postgres psql -U data -d import_data",
+    "db:redis-cli": "docker exec -it import-data-redis redis-cli"
   },
   "dependencies": {
     "fastify": "^4.28.0",
