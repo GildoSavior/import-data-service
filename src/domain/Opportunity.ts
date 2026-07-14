@@ -1,4 +1,5 @@
 import { Marketplace, ProductCondition } from "./Product.js";
+import { ImportCostBreakdown, CardGroup } from "./ImportCost.js";
 
 export interface Opportunity {
   productId: number;
@@ -19,4 +20,7 @@ export interface Opportunity {
   samplesCount: number;
   discountPct: number;
   lastSeenAt: Date;
+
+  // Enriquecimento: custo de importação (opcional, calculado pelo repository)
+  importCost?: ImportCostBreakdown;
 }

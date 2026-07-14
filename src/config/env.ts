@@ -28,6 +28,17 @@ const envSchema = z.object({
   ALIEXPRESS_APP_KEY: z.string().optional(),
   ALIEXPRESS_APP_SECRET: z.string().optional(),
   ALIEXPRESS_ACCESS_TOKEN: z.string().optional(),
+
+  // Cálculo de custo de importação para Angola
+  EXCHANGE_RATE_USD_KZ: z.coerce.number().positive().default(1111),
+  SHIPPING_USD_SMARTPHONE: z.coerce.number().nonnegative().default(40),
+  SHIPPING_USD_LAPTOP: z.coerce.number().nonnegative().default(150),
+  SHIPPING_USD_TABLET: z.coerce.number().nonnegative().default(60),
+  SHIPPING_USD_DEFAULT: z.coerce.number().nonnegative().default(50),
+  CUSTOMS_DUTY_PCT: z.coerce.number().min(0).max(100).default(16),
+  CARD_LOADING_PCT: z.coerce.number().min(0).max(100).default(2),
+  CARD_PURCHASE_PCT: z.coerce.number().min(0).max(100).default(3),
+  IVA_ON_CARD_FEES_PCT: z.coerce.number().min(0).max(100).default(14),
 });
 
 export type Env = z.infer<typeof envSchema>;

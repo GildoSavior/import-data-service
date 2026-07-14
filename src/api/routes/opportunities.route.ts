@@ -20,6 +20,8 @@ export async function opportunitiesRoutes(app: FastifyInstance): Promise<void> {
       maxPriceUsd: q.maxPrice,
       limit: q.limit,
       offset: q.offset,
+      cardGroup: q.cardGroup,
+      exchangeRate: q.exchangeRate,
     });
 
     return paginated(result.items, result.total, {
