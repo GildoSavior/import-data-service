@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { sql } from "drizzle-orm";
 import { drizzle, PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -23,6 +24,13 @@ export async function getTestDb(): Promise<PostgresJsDatabase<typeof schema>> {
   db = drizzle(client, { schema });
 
   await migrate(db, { migrationsFolder: "./src/persistence/migrations" });
+
+  // Aplicar raw migrations (views etc.)
+  const rawFiles = ["0001_opportunities_view.sql"];
+  for (const file of rawFiles) {
+    const rawSql = readFileSync(`./src/persistence/migrations/${file}`, "utf-8");
+    await client!.unsafe(rawSql);
+  }
 
   return db;
 }
