@@ -39,6 +39,10 @@ const envSchema = z.object({
   CARD_LOADING_PCT: z.coerce.number().min(0).max(100).default(2),
   CARD_PURCHASE_PCT: z.coerce.number().min(0).max(100).default(3),
   IVA_ON_CARD_FEES_PCT: z.coerce.number().min(0).max(100).default(14),
+
+  // Telegram (usado pelo n8n, não pelo próprio backend)
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_CHAT_ID: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

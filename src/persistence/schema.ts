@@ -8,6 +8,7 @@ import {
   index,
   uniqueIndex,
   integer,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
@@ -89,6 +90,28 @@ export const searchJobs = pgTable(
   })
 );
 
+// ---------- alerts_notified ----------
+export const alertsNotified = pgTable(
+  "alerts_notified",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    alertType: text("alert_type").notNull(), // 'opportunity_detected' | 'price_drop' | ...
+    notifiedAt: timestamp("notified_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    action: text("action"),                  // 'bought' | 'ignored' | 'radar' | null
+    actionAt: timestamp("action_at", { withTimezone: true }),
+    metadata: jsonb("metadata"),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.productId, table.alertType] }),
+    notifiedAtIdx: index("alerts_notified_notified_at_idx").on(table.notifiedAt),
+    actionIdx: index("alerts_notified_action_idx").on(table.action),
+  })
+);
+
 // ---------- Relations ----------
 export const productsRelations = relations(products, ({ many }) => ({
   priceHistory: many(priceHistory),
@@ -108,3 +131,5 @@ export type PriceHistory = typeof priceHistory.$inferSelect;
 export type NewPriceHistory = typeof priceHistory.$inferInsert;
 export type SearchJob = typeof searchJobs.$inferSelect;
 export type NewSearchJob = typeof searchJobs.$inferInsert;
+export type AlertNotified = typeof alertsNotified.$inferSelect;
+export type NewAlertNotified = typeof alertsNotified.$inferInsert;
