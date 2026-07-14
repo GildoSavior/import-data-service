@@ -1,11 +1,18 @@
 import { Queue, QueueEvents } from "bullmq";
 import { duplicateRedis } from "../infra/redis.js";
 import { logger } from "../observability/logger.js";
+import { Marketplace } from "../domain/Product.js";
 
 export const QUEUE_NAME = "search-queue";
 const QUEUE_PREFIX = "import-data:bull";
 
-// Queue precisa da sua própria conexão
+// Rate limiters por marketplace (chamadas / duração)
+export const RATE_LIMITS: Record<Marketplace, { max: number; durationMs: number }> = {
+  ebay: { max: 100, durationMs: 60_000 },       // 100/min
+  amazon: { max: 1, durationMs: 1_000 },        // 1/segundo (limite oficial PA-API)
+  aliexpress: { max: 20, durationMs: 60_000 }, // 20/min (conservador)
+};
+
 export const searchQueue = new Queue(QUEUE_NAME, {
   connection: duplicateRedis(),
   prefix: QUEUE_PREFIX,
@@ -17,7 +24,6 @@ export const searchQueue = new Queue(QUEUE_NAME, {
   },
 });
 
-// QueueEvents também precisa da sua conexão dedicada
 export const searchQueueEvents = new QueueEvents(QUEUE_NAME, {
   connection: duplicateRedis(),
   prefix: QUEUE_PREFIX,
