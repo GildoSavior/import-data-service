@@ -1,0 +1,87 @@
+version: "3.9"
+
+services:
+  api:
+    image: ${IMAGE:-ghcr.io/gildosavior/import-data-service:latest}
+    container_name: ids-api
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ids-network
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Aplicar migrations antes de o api arrancar (roda uma vez e sai)
+  migrate:
+    image: ${IMAGE:-ghcr.io/gildosavior/import-data-service:latest}
+    container_name: ids-migrate
+    restart: "no"
+    env_file:
+      - .env.prod
+    command: >
+      sh -c "
+        node dist/scripts/migrate.js &&
+        node dist/scripts/apply-raw-migrations.js
+      "
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ids-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: ids-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: import_data
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ids-postgres-data:/var/lib/postgresql/data
+    networks:
+      - ids-network
+    # Portas NÃO expostas ao host — só rede interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ids-redis
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - ids-redis-data:/data
+    networks:
+      - ids-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  ids-network:
+    name: ids-network
+    driver: bridge
+
+volumes:
+  ids-postgres-data:
+    name: ids-postgres-data
+  ids-redis-data:
+    name: ids-redis-data
