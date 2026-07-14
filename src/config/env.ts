@@ -21,6 +21,7 @@ const envSchema = z.object({
   // apenas quando os clientes forem implementados
   EBAY_CLIENT_ID: z.string().optional(),
   EBAY_CLIENT_SECRET: z.string().optional(),
+  EBAY_MARKETPLACE_ID: z.string().default("EBAY_US"),
   AMAZON_ACCESS_KEY: z.string().optional(),
   AMAZON_SECRET_KEY: z.string().optional(),
   AMAZON_PARTNER_TAG: z.string().optional(),

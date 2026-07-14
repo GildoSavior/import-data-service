@@ -10,6 +10,7 @@ import { protectedRoutes } from "./routes/protected.route.js";
 import { productsRoutes } from "./routes/products.route.js";
 import { jobsRoutes } from "./routes/jobs.route.js";
 import { registerBullBoard } from "./routes/bullBoard.route.js";
+import { debugRoutes } from "./routes/debug.route.js";
 
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -45,6 +46,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   await app.register(productsRoutes);
   await app.register(jobsRoutes);
   await registerBullBoard(app);
+  await app.register(debugRoutes);
 
   return app;
 }

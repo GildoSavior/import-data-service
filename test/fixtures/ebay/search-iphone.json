@@ -1,0 +1,64 @@
+{
+  "href": "https://api.ebay.com/buy/browse/v1/item_summary/search?q=iphone+15&limit=3",
+  "total": 5432,
+  "limit": 3,
+  "offset": 0,
+  "itemSummaries": [
+    {
+      "itemId": "v1|123456789|0",
+      "title": "Apple iPhone 15 128GB Black - Unlocked - New Sealed",
+      "price": { "value": "749.00", "currency": "USD" },
+      "itemWebUrl": "https://www.ebay.com/itm/123456789",
+      "image": { "imageUrl": "https://i.ebayimg.com/images/g/aaa/s-l500.jpg" },
+      "seller": {
+        "username": "topmobiles_uk",
+        "feedbackPercentage": "99.4",
+        "feedbackScore": 12400
+      },
+      "condition": "New",
+      "conditionId": "1000",
+      "shippingOptions": [
+        {
+          "shippingCost": { "value": "25.00", "currency": "USD" },
+          "shippingCostType": "FIXED"
+        }
+      ],
+      "itemLocation": { "country": "GB" },
+      "categories": [{ "categoryId": "9355", "categoryName": "Cell Phones & Smartphones" }],
+      "buyingOptions": ["FIXED_PRICE"],
+      "topRatedBuyingExperience": true
+    },
+    {
+      "itemId": "v1|987654321|0",
+      "title": "Apple iPhone 15 128GB Blue - New",
+      "price": { "value": "699.99", "currency": "USD" },
+      "itemWebUrl": "https://www.ebay.com/itm/987654321",
+      "image": { "imageUrl": "https://i.ebayimg.com/images/g/bbb/s-l500.jpg" },
+      "seller": {
+        "username": "mobile_hub",
+        "feedbackPercentage": "98.1",
+        "feedbackScore": 3200
+      },
+      "condition": "New",
+      "shippingOptions": [
+        {
+          "shippingCost": { "value": "40.00", "currency": "USD" }
+        }
+      ],
+      "itemLocation": { "country": "US" }
+    },
+    {
+      "itemId": "v1|555555555|0",
+      "title": "iPhone 15 128GB - Pre-Owned Excellent",
+      "price": { "value": "580.00", "currency": "USD" },
+      "itemWebUrl": "https://www.ebay.com/itm/555555555",
+      "seller": {
+        "username": "reseller_x",
+        "feedbackPercentage": "97.5",
+        "feedbackScore": 850
+      },
+      "condition": "Pre-Owned",
+      "itemLocation": { "country": "DE" }
+    }
+  ]
+}
